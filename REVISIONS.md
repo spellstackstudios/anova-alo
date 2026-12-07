@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 1.6 | v1.6.0 | 2026-12-06 | Beef/chicken toggle in docking; real updated GLB models used in main page bath animation |
 | 1.5 | v1.5.0 | 2026-12-06 | Updated beef + chicken GLBs loaded into the live docking viewer (inside the bath) |
 | 1.4 | v1.4.0 | 2026-12-06 | Fix temperature display (BLE Celsius → display unit), add disconnect buttons under Connection settings |
 | 1.3 | v1.3.0 | 2026-12-06 | Remote Relay: PC holds BLE, phone/other session controls via PeerJS without disconnecting |

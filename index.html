@@ -208,7 +208,7 @@
           </div>
           <div>
             <div class="text-sm font-extrabold tracking-tight text-white leading-tight">ANOVA AlO</div>
-            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.5 · updated meat models in live viewer</div>
+            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.6 · meat toggle + models on main</div>
             <div id="top-device-name" class="text-[11px] font-mono text-slate-400 truncate max-w-[160px]">No device connected</div>
           </div>
         </div>
@@ -672,6 +672,10 @@
               <p class="text-[11px] text-slate-400">Lower the Anova into the 6 qt container, then close the hinged lid over its shaft</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex items-center gap-1 mr-2 bg-obsidian-950 rounded-xl p-0.5 border border-slate-700">
+                <button id="meat-btn-beef" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">Beef</button>
+                <button id="meat-btn-chicken" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">Chicken</button>
+              </div>
               <button id="dock-btn-dock" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950">Dock</button>
               <button id="dock-btn-undock" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Undock</button>
               <button id="dock-btn-play" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">Play</button>
@@ -1734,26 +1738,29 @@
         scene.add(bar);
       }
 
-      // Vacuum-Sealed Food Pouch
+      // Vacuum-Sealed Food Pouch — placeholder, replaced by real GLB models
       const pouchGroup = new THREE.Group();
-      const bagMat = new THREE.MeshPhysicalMaterial({
-        color: 0xf8fafc,
-        transparent: true,
-        opacity: 0.34,
-        roughness: 0.2,
-        depthWrite: false,
-      });
-      const bagMesh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.9, 0.52), bagMat);
-      pouchGroup.add(bagMesh);
-
-      const steakMat = new THREE.MeshStandardMaterial({ color: 0x8b3a3a, roughness: 0.7, metalness: 0.05 });
-      const steakMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.35, 0.38), steakMat);
-      pouchGroup.add(steakMesh);
-
       pouchGroup.position.set(-0.7, 1.45, 0);
       pouchGroup.rotation.y = 0.22;
       scene.add(pouchGroup);
       bath3D.pouchGroup = pouchGroup;
+      bath3D.meatModels = {};
+
+      // Load updated meat models into the main bath animation
+      const loader = new THREE.GLTFLoader();
+      const loadMeat = (url, key, scale) => {
+        loader.load(url, (gltf) => {
+          const m = gltf.scene;
+          m.scale.setScalar(scale);
+          m.position.set(0, 0, 0);
+          m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          m.visible = (key === 'beef');
+          pouchGroup.add(m);
+          bath3D.meatModels[key] = m;
+        }, undefined, (err) => console.warn('meat load failed', key, err));
+      };
+      loadMeat('beef.glb', 'beef', 0.55);
+      loadMeat('chicken.glb', 'chicken', 0.48);
 
       // Anova Precision Cooker Mini clipped to right rim
       const cookerGroup = new THREE.Group();
@@ -4105,18 +4112,41 @@
         a.traverse(o => { if (o.isMesh) o.castShadow = true; });
         anovaRoot.add(a);
 
-        // Updated meat models inside the bath (live viewer)
-        const placeMeat = (gltf, x, z, scale = 0.12) => {
+        // Updated meat models inside the bath (live viewer) with toggle
+        dockState.meats = {};
+        const placeMeat = (gltf, key, x, z, scale = 0.12) => {
           const m = gltf.scene;
           m.rotation.copy(z2y);
           m.scale.setScalar(scale);
-          m.position.set(x, 0.07, z); // sitting in the water
+          m.position.set(x, 0.07, z);
           m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          m.visible = (key === 'beef'); // default beef
           scene.add(m);
+          dockState.meats[key] = m;
           return m;
         };
-        placeMeat(beef, -0.04, 0.02, 0.11);
-        placeMeat(chicken, 0.045, -0.015, 0.09);
+        placeMeat(beef, 'beef', -0.03, 0.01, 0.12);
+        placeMeat(chicken, 'chicken', -0.02, 0.0, 0.10);
+
+        // Toggle handler
+        const setMeat = (which) => {
+          Object.keys(dockState.meats).forEach(k => {
+            if (dockState.meats[k]) dockState.meats[k].visible = (k === which);
+          });
+          const bBtn = document.getElementById('meat-btn-beef');
+          const cBtn = document.getElementById('meat-btn-chicken');
+          if (bBtn) bBtn.className = which === 'beef' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300';
+          if (cBtn) cBtn.className = which === 'chicken' ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500 text-slate-950' : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300';
+          // Also update main bath if loaded
+          if (bath3D.meatModels) {
+            Object.keys(bath3D.meatModels).forEach(k => {
+              if (bath3D.meatModels[k]) bath3D.meatModels[k].visible = (k === which);
+            });
+          }
+        };
+        document.getElementById('meat-btn-beef')?.addEventListener('click', () => setMeat('beef'));
+        document.getElementById('meat-btn-chicken')?.addEventListener('click', () => setMeat('chicken'));
+        dockState.setMeat = setMeat;
 
         dockState.ready = true;
         dockSetProgress(0);
