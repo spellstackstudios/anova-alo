@@ -1722,31 +1722,37 @@
       baseMesh.position.y = -0.15;
       scene.add(baseMesh);
 
-      // Real Rubbermaid 6 qt container (scaled to scene)
+      // Always-visible procedural tank (guarantees the scene renders)
       const contW = 6.2, contH = 4.2, contD = 4.4;
-      const contLoader = new THREE.GLTFLoader();
-      contLoader.load('rubbermaid_6qt_square_container.glb', (gltf) => {
-        const c = gltf.scene;
-        c.rotation.x = -Math.PI / 2;          // Z-up -> Y-up
-        c.scale.setScalar(25);                // native ~0.24 wide -> ~6 units
-        c.position.set(0, 0, 0);
-        c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-        scene.add(c);
-      }, undefined, (err) => {
-        // fallback procedural
-        const contGeo = new THREE.BoxGeometry(contW, contH, contD);
-        const contMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.16, roughness: 0.1, metalness: 0.05, depthWrite: false });
-        const containerMesh = new THREE.Mesh(contGeo, contMat);
-        containerMesh.position.y = contH / 2;
-        scene.add(containerMesh);
+      const contGeo = new THREE.BoxGeometry(contW, contH, contD);
+      const contMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe2e8f0, transparent: true, opacity: 0.18,
+        roughness: 0.08, metalness: 0.05, depthWrite: false,
       });
+      const containerMesh = new THREE.Mesh(contGeo, contMat);
+      containerMesh.position.y = contH / 2;
+      scene.add(containerMesh);
 
-      // Container Wireframe Edges for crisp glass look
+      // Crisp glass edges
       const edges = new THREE.EdgesGeometry(contGeo);
-      const lineMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.35 });
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.4 });
       const wireframe = new THREE.LineSegments(edges, lineMat);
       wireframe.position.y = contH / 2;
       scene.add(wireframe);
+
+      // Also try to load the real Rubbermaid model on top (optional enhancement)
+      const contLoader = new THREE.GLTFLoader();
+      contLoader.load('rubbermaid_6qt_square_container.glb', (gltf) => {
+        const c = gltf.scene;
+        c.rotation.x = -Math.PI / 2;
+        c.scale.setScalar(25);
+        c.position.set(0, 0, 0);
+        c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        scene.add(c);
+        // hide procedural once real one loads
+        containerMesh.visible = false;
+        wireframe.visible = false;
+      }, undefined, () => {});
 
       // Water Volume
       const waterGeo = new THREE.BoxGeometry(contW - 0.16, contH * 0.78, contD - 0.16);

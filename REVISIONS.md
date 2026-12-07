@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 2.1 | v2.1.0 | 2026-12-07 | Fixed blank 3D bath (contGeo ReferenceError); procedural tank always renders, Rubbermaid GLB optional |
 | 1.9 | v1.9.0 | 2026-12-07 | Fixed Anova + meat model scale/position on main bath; boosted lighting; added Beef/Chicken quick buttons on 3D card |
 | 1.8 | v1.8.0 | 2026-12-07 | Added Shelf & Cart tab (embeds https://rafaelgiannini.github.io/shelf-and-cart/) |
 | 1.7 | v1.7.0 | 2026-12-06 | Main page 3D bath now uses the real anova.glb (kept status LED + spinning impeller) |
