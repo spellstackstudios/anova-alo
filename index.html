@@ -452,6 +452,10 @@
                 <button data-cam="top" type="button" class="cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Top</button>
                 <button data-cam="cooker" type="button" class="cam-preset-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Cooker</button>
                 <button id="btn-cutaway-water" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">Cutaway</button>
+                <div class="flex items-center gap-0.5 ml-1 bg-obsidian-950 rounded-lg p-0.5 border border-slate-700">
+                  <button id="main-meat-beef" type="button" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950">Beef</button>
+                  <button id="main-meat-chicken" type="button" class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-400">Chicken</button>
+                </div>
               </div>
             </div>
 
@@ -1700,14 +1704,14 @@
       bath3D.renderer = renderer;
 
       // Studio Lighting
-      scene.add(new THREE.AmbientLight(0xcbd5e1, 0.65));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      scene.add(new THREE.AmbientLight(0xe2e8f0, 0.85));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
       keyLight.position.set(8, 14, 10);
       scene.add(keyLight);
-      const rimLight = new THREE.PointLight(0x38bdf8, 1.1, 24);
+      const rimLight = new THREE.PointLight(0x38bdf8, 1.8, 30);
       rimLight.position.set(-6, 6, -6);
       scene.add(rimLight);
-      const warmLight = new THREE.PointLight(0xf59e0b, 0.7, 20);
+      const warmLight = new THREE.PointLight(0xf59e0b, 1.1, 24);
       warmLight.position.set(5, 3, 5);
       scene.add(warmLight);
 
@@ -1786,8 +1790,8 @@
           bath3D.meatModels[key] = m;
         }, undefined, (err) => console.warn('meat load failed', key, err));
       };
-      loadMeat('beef.glb', 'beef', 0.55);
-      loadMeat('chicken.glb', 'chicken', 0.48);
+      loadMeat('beef.glb', 'beef', 1.8);
+      loadMeat('chicken.glb', 'chicken', 1.55);
 
       // Anova Precision Cooker Mini — real GLB model
       const cookerGroup = new THREE.Group();
@@ -1803,7 +1807,7 @@
       });
       const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 16, 48), ledRingMat);
       ledRing.rotation.x = Math.PI / 2;
-      ledRing.position.y = 5.2;
+      ledRing.position.y = 3.6;
       cookerGroup.add(ledRing);
       bath3D.ledRingMat = ledRingMat;
 
@@ -1819,12 +1823,13 @@
       cookerGroup.add(impellerGroup);
       bath3D.impellerGroup = impellerGroup;
 
-      // Load the real Anova GLB
+      // Load the real Anova GLB — scaled and positioned to clamp on the right rim
       const anovaLoader = new THREE.GLTFLoader();
       anovaLoader.load('anova.glb', (gltf) => {
         const m = gltf.scene;
-        m.scale.setScalar(1.8);
-        m.position.set(0, 0.4, 0);
+        m.scale.setScalar(4.2);
+        m.position.set(0.15, -0.2, 0);
+        m.rotation.y = Math.PI;
         m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         cookerGroup.add(m);
       }, undefined, (err) => console.warn('anova load failed', err));
@@ -3511,6 +3516,24 @@
       document.getElementById('btn-shelf-reload')?.addEventListener('click', () => {
         const f = document.getElementById('shelf-cart-iframe');
         if (f) f.src = f.src;
+      });
+
+      
+      document.getElementById('main-meat-beef')?.addEventListener('click', () => {
+        if (bath3D.meatModels) {
+          Object.keys(bath3D.meatModels).forEach(k => { if (bath3D.meatModels[k]) bath3D.meatModels[k].visible = (k === 'beef'); });
+        }
+        if (dockState.setMeat) dockState.setMeat('beef');
+        document.getElementById('main-meat-beef').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950';
+        document.getElementById('main-meat-chicken').className = 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400';
+      });
+      document.getElementById('main-meat-chicken')?.addEventListener('click', () => {
+        if (bath3D.meatModels) {
+          Object.keys(bath3D.meatModels).forEach(k => { if (bath3D.meatModels[k]) bath3D.meatModels[k].visible = (k === 'chicken'); });
+        }
+        if (dockState.setMeat) dockState.setMeat('chicken');
+        document.getElementById('main-meat-chicken').className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500 text-slate-950';
+        document.getElementById('main-meat-beef').className = 'px-2 py-0.5 rounded text-[10px] font-bold text-slate-400';
       });
 
       document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
