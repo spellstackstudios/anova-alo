@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 1.2 | v1.2.0 | 2026-12-06 | Connected Devices panel + known device list (localStorage), phone-friendly note, live status meta |
 | 1.1 | v1.1.0 | 2026-12-06 | Branding update to Anova AlO, rev display added, models.html expanded (chicken + container + lid), REVISIONS.md created |
 | 1.0 | v1.0.0 | 2026-12-06 | Initial baseline push — full command suite, docking simulator, optimized beef + anova + rubbermaid models, chicken.glb included |
 

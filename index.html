@@ -207,7 +207,7 @@
           </div>
           <div>
             <div class="text-sm font-extrabold tracking-tight text-white leading-tight">ANOVA AlO</div>
-            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.1 · baseline + branding</div>
+            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.2 · connected devices panel</div>
             <div id="top-device-name" class="text-[11px] font-mono text-slate-400 truncate max-w-[160px]">No device connected</div>
           </div>
         </div>
@@ -984,8 +984,26 @@
           <div class="lg:col-span-7 glass-card rounded-3xl p-6 space-y-5">
             <div>
               <h2 class="text-lg font-extrabold text-white">Connection &amp; Pairing Studio</h2>
-              <p class="text-xs text-slate-400">Direct Web Bluetooth (BLE) control for Anova Precision Cooker Mini</p>
+              <p class="text-xs text-slate-400">Direct Web Bluetooth (BLE) control for Anova Precision Cooker Mini — works from phone or desktop</p>
             </div>
+            <!-- Connected Devices Panel -->
+            <div class="p-4 rounded-2xl bg-obsidian-950/80 border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-bold text-white">Connected Devices</div>
+                <span id="devices-count" class="text-[10px] font-mono text-slate-500">0 known</span>
+              </div>
+              <div id="current-device-card" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1">Current</div>
+                <div id="current-device-details" class="text-sm text-slate-300">No device connected</div>
+                <div id="current-device-meta" class="text-[11px] text-slate-500 mt-1 font-mono"></div>
+              </div>
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2">Known Devices</div>
+                <div id="known-devices-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+              </div>
+              <p class="text-[10px] text-slate-500">Open this page on your phone → allow Bluetooth when prompted → Scan. Connected Anova appears here for live control from the phone.</p>
+            </div>
+
 
             <!-- Environment Check -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -1358,6 +1376,7 @@
       RECIPES: 'anova_studio_recipes_v1',
       NOTES: 'anova_studio_notes_v1',
       HISTORY: 'anova_studio_history_v1',
+      KNOWN_DEVICES: 'anova_alo_known_devices_v1',
     };
 
     function loadJSON(key, fallback) {
@@ -1381,6 +1400,8 @@
       timerRemainingSeconds: 7200,
       activeRecipeName: 'Custom Cook',
       deviceName: 'No device connected',
+      knownDevices: loadJSON(STORAGE_KEYS.KNOWN_DEVICES, []),
+      connectedAt: null,
       pollIntervalMs: 2000,
       autoReconnect: true,
       autoSyncClock: true,
@@ -2089,6 +2110,8 @@
           : { filters: [{ services: [BLE_UUIDS.SERVICE] }] };
         bleDevice = await navigator.bluetooth.requestDevice(opts);
         state.deviceName = bleDevice.name || 'Anova Precision Cooker Mini';
+        state.connectedAt = Date.now();
+        saveKnownDevice(state.deviceName, bleDevice.id);
         setStepper(1, 'done', state.deviceName);
         bleDevice.removeEventListener('gattserverdisconnected', onBleDisconnected);
         bleDevice.addEventListener('gattserverdisconnected', onBleDisconnected);
@@ -2261,6 +2284,8 @@
       state.connMode = 'simulator';
       state.cookState = 'idle';
       state.deviceName = 'Anova Mini (Simulator)';
+      state.connectedAt = Date.now();
+      saveKnownDevice(state.deviceName, 'simulator');
       state.currentTemp = state.unit === 'F' ? 74.0 : 23.3;
       state.systemInfo = { model: 'Anova Mini', firmware: '1.4.2-studio-sim', ble: 'Base64-JSON' };
       for (let i = 1; i <= 5; i++) setStepper(i, 'done', 'Simulated OK');
@@ -2786,9 +2811,66 @@
     // -------------------------------------------------------------------------
     // 12. UI RENDERING (DASHBOARD, CHART, RECIPES, COOKBOOK, TOOLS, NOTES)
     // -------------------------------------------------------------------------
+
+    function saveKnownDevice(name, id) {
+      if (!name) return;
+      const existing = state.knownDevices.find(d => d.id === id || d.name === name);
+      const entry = {
+        id: id || name,
+        name: name,
+        lastSeen: new Date().toISOString(),
+      };
+      if (existing) {
+        Object.assign(existing, entry);
+      } else {
+        state.knownDevices.unshift(entry);
+      }
+      // keep last 8
+      state.knownDevices = state.knownDevices.slice(0, 8);
+      localStorage.setItem(STORAGE_KEYS.KNOWN_DEVICES, JSON.stringify(state.knownDevices));
+    }
+
+    function renderKnownDevices() {
+      const list = document.getElementById('known-devices-list');
+      const count = document.getElementById('devices-count');
+      const details = document.getElementById('current-device-details');
+      const meta = document.getElementById('current-device-meta');
+      if (!list) return;
+
+      if (count) count.textContent = state.knownDevices.length + ' known';
+
+      if (state.connMode === 'connected' || state.connMode === 'simulator') {
+        const uptime = state.connectedAt ? Math.round((Date.now() - state.connectedAt) / 1000) : 0;
+        const sys = state.systemInfo || {};
+        if (details) details.innerHTML = '<span class="text-emerald-300 font-semibold">' + (state.deviceName || 'Connected') + '</span> <span class="text-xs text-emerald-400">● LIVE</span>';
+        if (meta) meta.textContent = 'uptime ' + uptime + 's · ' + (sys.firmware ? 'fw ' + sys.firmware : '') + (sys.model ? ' · ' + sys.model : '');
+      } else {
+        if (details) details.textContent = 'No device connected';
+        if (meta) meta.textContent = '';
+      }
+
+      list.innerHTML = state.knownDevices.length
+        ? state.knownDevices.map(d =>
+            '<div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800">' +
+            '<div><div class="font-semibold text-slate-200">' + d.name + '</div>' +
+            '<div class="text-[10px] text-slate-500 font-mono">' + (d.lastSeen ? d.lastSeen.slice(0,16).replace("T"," ") : "") + '</div></div>' +
+            '<button type="button" class="known-reconnect px-2 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30" data-name="' + d.name + '">Reconnect</button>' +
+            '</div>'
+          ).join('')
+        : '<div class="text-slate-500 text-[11px] p-2">No devices saved yet. Scan to connect one.</div>';
+
+      list.querySelectorAll('.known-reconnect').forEach(btn => {
+        btn.onclick = () => {
+          showToast('Tap Scan and choose ' + btn.dataset.name + ' from the browser picker', 'info');
+          document.getElementById('btn-scan-filtered')?.click();
+        };
+      });
+    }
+
     function renderAllUI() {
       // Top bar
       document.getElementById('top-device-name').textContent = state.deviceName;
+      renderKnownDevices();
       document.getElementById('top-current-temp').textContent = `${state.currentTemp.toFixed(1)}°${state.unit}`;
       document.getElementById('top-target-temp').textContent = `${state.setpoint.toFixed(1)}°${state.unit}`;
       document.getElementById('top-timer').textContent = formatHMS(state.timerRemainingSeconds);
