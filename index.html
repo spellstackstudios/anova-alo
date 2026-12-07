@@ -208,7 +208,7 @@
           </div>
           <div>
             <div class="text-sm font-extrabold tracking-tight text-white leading-tight">ANOVA AlO</div>
-            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.7 · Anova GLB on main page</div>
+            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.8 · Shelf rev 1.7 · Anova GLB on main page Cart tab</div>
             <div id="top-device-name" class="text-[11px] font-mono text-slate-400 truncate max-w-[160px]">No device connected</div>
           </div>
         </div>
@@ -371,6 +371,9 @@
         </button>
         <button data-tab="anova-web" class="nav-btn shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-transparent text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
           <span>🌐</span><span>Anova Web</span>
+        </button>
+        <button data-tab="shelf-cart" class="nav-btn shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-transparent text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
+          <span>🛒</span><span>Shelf & Cart</span>
         </button>
         <button data-tab="docking" class="nav-btn shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-transparent text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all">
           <span>🧲</span><span>Docking Simulator</span>
@@ -661,6 +664,30 @@
       <!-- ================================================================= -->
       <!-- TAB 2: RECIPES & BASIC TEMPS                                      -->
       <!-- ================================================================= -->
+      <!-- ================================================================= -->
+      <!-- TAB: SHELF & CART                                                 -->
+      <!-- ================================================================= -->
+      <section id="tab-shelf-cart" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-3xl overflow-hidden flex flex-col min-h-[760px]">
+          <div class="p-4 border-b border-slate-800/90 bg-obsidian-950/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🛒</span>
+              <div>
+                <h2 class="text-sm font-extrabold text-white leading-tight">Shelf & Cart</h2>
+                <div class="text-[11px] font-mono text-amber-400">https://rafaelgiannini.github.io/shelf-and-cart/</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <a href="https://rafaelgiannini.github.io/shelf-and-cart/" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">Open in New Tab ↗</a>
+              <button id="btn-shelf-reload" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">↻</button>
+            </div>
+          </div>
+          <div class="flex-1 bg-obsidian-950 relative min-h-[700px]">
+            <iframe id="shelf-cart-iframe" src="https://rafaelgiannini.github.io/shelf-and-cart/" class="w-full h-full min-h-[700px] border-0" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+          </div>
+        </div>
+      </section>
+
       <!-- ================================================================= -->
       <!-- TAB 1C: ANOVA DOCKING SIMULATOR (real Anova + Rubbermaid models)  -->
       <!-- ================================================================= -->
@@ -3480,6 +3507,12 @@
       secEl.querySelector('.text-slate-400').textContent = window.isSecureContext ? 'HTTPS / Localhost OK' : 'Requires HTTPS/localhost';
 
       // Nav listeners
+      
+      document.getElementById('btn-shelf-reload')?.addEventListener('click', () => {
+        const f = document.getElementById('shelf-cart-iframe');
+        if (f) f.src = f.src;
+      });
+
       document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
       document.getElementById('top-conn-btn').addEventListener('click', () => switchTab('connection'));
       document.getElementById('sidebar-sim-btn').addEventListener('click', () => { launchSimulator(); switchTab('dashboard'); });

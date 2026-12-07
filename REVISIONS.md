@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 1.8 | v1.8.0 | 2026-12-07 | Added Shelf & Cart tab (embeds https://rafaelgiannini.github.io/shelf-and-cart/) |
 | 1.7 | v1.7.0 | 2026-12-06 | Main page 3D bath now uses the real anova.glb (kept status LED + spinning impeller) |
 | 1.6 | v1.6.0 | 2026-12-06 | Beef/chicken toggle in docking; real updated GLB models used in main page bath animation |
 | 1.5 | v1.5.0 | 2026-12-06 | Updated beef + chicken GLBs loaded into the live docking viewer (inside the bath) |
