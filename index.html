@@ -208,7 +208,7 @@
           </div>
           <div>
             <div class="text-sm font-extrabold tracking-tight text-white leading-tight">ANOVA AlO</div>
-            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.4 · temp units + disconnect</div>
+            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.5 · updated meat models in live viewer</div>
             <div id="top-device-name" class="text-[11px] font-mono text-slate-400 truncate max-w-[160px]">No device connected</div>
           </div>
         </div>
@@ -4087,7 +4087,9 @@
         load('rubbermaid_6qt_square_container.glb'),
         load('rubbermaid_6qt_hinged_lid.glb'),
         load('anova.glb'),
-      ]).then(([container, lid, anova]) => {
+        load('beef.glb'),
+        load('chicken.glb'),
+      ]).then(([container, lid, anova, beef, chicken]) => {
         const c = container.scene;
         c.rotation.copy(z2y);
         c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -4102,6 +4104,19 @@
         a.scale.setScalar(DOCK.S);
         a.traverse(o => { if (o.isMesh) o.castShadow = true; });
         anovaRoot.add(a);
+
+        // Updated meat models inside the bath (live viewer)
+        const placeMeat = (gltf, x, z, scale = 0.12) => {
+          const m = gltf.scene;
+          m.rotation.copy(z2y);
+          m.scale.setScalar(scale);
+          m.position.set(x, 0.07, z); // sitting in the water
+          m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          scene.add(m);
+          return m;
+        };
+        placeMeat(beef, -0.04, 0.02, 0.11);
+        placeMeat(chicken, 0.045, -0.015, 0.09);
 
         dockState.ready = true;
         dockSetProgress(0);

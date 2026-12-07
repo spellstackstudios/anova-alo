@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 1.5 | v1.5.0 | 2026-12-06 | Updated beef + chicken GLBs loaded into the live docking viewer (inside the bath) |
 | 1.4 | v1.4.0 | 2026-12-06 | Fix temperature display (BLE Celsius → display unit), add disconnect buttons under Connection settings |
 | 1.3 | v1.3.0 | 2026-12-06 | Remote Relay: PC holds BLE, phone/other session controls via PeerJS without disconnecting |
 | 1.2 | v1.2.0 | 2026-12-06 | Connected Devices panel + known device list (localStorage), phone-friendly note, live status meta |
