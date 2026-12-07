@@ -208,7 +208,7 @@
           </div>
           <div>
             <div class="text-sm font-extrabold tracking-tight text-white leading-tight">ANOVA AlO</div>
-            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.6 · meat toggle + models on main</div>
+            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.7 · Anova GLB on main page</div>
             <div id="top-device-name" class="text-[11px] font-mono text-slate-400 truncate max-w-[160px]">No device connected</div>
           </div>
         </div>
@@ -1762,67 +1762,46 @@
       loadMeat('beef.glb', 'beef', 0.55);
       loadMeat('chicken.glb', 'chicken', 0.48);
 
-      // Anova Precision Cooker Mini clipped to right rim
+      // Anova Precision Cooker Mini — real GLB model
       const cookerGroup = new THREE.Group();
       cookerGroup.position.set(2.45, 0, 0);
+      scene.add(cookerGroup);
 
-      // Matte Black Upper Head
-      const headMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.45, metalness: 0.25 });
-      const headMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 2.3, 32), headMat);
-      headMesh.position.y = 4.65;
-      cookerGroup.add(headMesh);
-
-      // Top Cap
-      const capMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.14, 32), headMat);
-      capMesh.position.y = 5.85;
-      cookerGroup.add(capMesh);
-
-      // Glowing LED Status Ring
+      // Keep a simple status LED ring that changes color with cook state
       const ledRingMat = new THREE.MeshStandardMaterial({
         color: 0xef4444,
         emissive: 0xef4444,
         emissiveIntensity: 1.4,
         roughness: 0.2,
       });
-      const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.465, 0.055, 16, 48), ledRingMat);
+      const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 16, 48), ledRingMat);
       ledRing.rotation.x = Math.PI / 2;
-      ledRing.position.y = 5.55;
+      ledRing.position.y = 5.2;
       cookerGroup.add(ledRing);
       bath3D.ledRingMat = ledRingMat;
 
-      // Clamp Bracket
-      const clampMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.65), headMat);
-      clampMesh.position.set(0.35, 4.05, 0);
-      cookerGroup.add(clampMesh);
-
-      // Stainless Steel Lower Skirt
-      const steelMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.88, roughness: 0.22 });
-      const skirtMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.39, 3.05, 32, 1, true), steelMat);
-      skirtMesh.position.y = 2.05;
-      cookerGroup.add(skirtMesh);
-
-      // Intake Slots (dark rings)
-      const slotMat = new THREE.MeshBasicMaterial({ color: 0x090d16 });
-      for (let s = 0; s < 3; s++) {
-        const slot = new THREE.Mesh(new THREE.TorusGeometry(0.405, 0.025, 8, 28), slotMat);
-        slot.rotation.x = Math.PI / 2;
-        slot.position.y = 0.8 + s * 0.22;
-        cookerGroup.add(slot);
-      }
-
-      // Visible Spinning Impeller Blade at bottom of skirt
+      // Simple impeller that still spins at the bottom
       const impellerGroup = new THREE.Group();
-      impellerGroup.position.y = 0.55;
+      impellerGroup.position.y = 0.6;
       const bladeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.3 });
       for (let b = 0; b < 4; b++) {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.14), bladeMat);
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.12), bladeMat);
         blade.rotation.y = (b * Math.PI) / 4;
         impellerGroup.add(blade);
       }
       cookerGroup.add(impellerGroup);
       bath3D.impellerGroup = impellerGroup;
 
-      scene.add(cookerGroup);
+      // Load the real Anova GLB
+      const anovaLoader = new THREE.GLTFLoader();
+      anovaLoader.load('anova.glb', (gltf) => {
+        const m = gltf.scene;
+        m.scale.setScalar(1.8);
+        m.position.set(0, 0.4, 0);
+        m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        cookerGroup.add(m);
+      }, undefined, (err) => console.warn('anova load failed', err));
+
 
       // 3D Vortex Circulation Particles
       const vortexCount = 120;
