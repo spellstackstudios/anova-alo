@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>3D Model Viewer — Anova & Beef</title>
+  <title>3D Model Viewer — Anova AlO</title>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.4.0/dist/model-viewer.min.js"></script>
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #0b0f19; color: #e5e7eb; }
-    header { padding: 16px 20px; border-bottom: 1px solid #1f2937; }
+    header { padding: 16px 20px; border-bottom: 1px solid #1f2937; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 18px; }
-    header a { color: #7dd3fc; font-size: 13px; }
+    header a { color: #7dd3fc; font-size: 13px; text-decoration: none; }
+    header a:hover { text-decoration: underline; }
     main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; padding: 16px; }
     figure { margin: 0; background: #111827; border: 1px solid #1f2937; border-radius: 16px; overflow: hidden; }
     model-viewer { width: 100%; height: 460px; background: radial-gradient(circle at 50% 35%, #1f2937, #0b0f19); }
@@ -19,8 +20,8 @@
 </head>
 <body>
   <header>
-    <h1>3D Model Viewer</h1>
-    <a href="index.html">← Back to the Anova command suite</a>
+    <h1>Anova AlO · 3D Model Viewer <span style="font-size:12px;color:#64748b;font-weight:400;">rev 1.1</span></h1>
+    <a href="index.html">← Back to Command Suite</a>
   </header>
   <main>
     <figure>
@@ -29,7 +30,19 @@
     </figure>
     <figure>
       <model-viewer src="beef.glb" alt="Beef" camera-controls auto-rotate shadow-intensity="1" exposure="1"></model-viewer>
-      <figcaption><b>Beef</b> — drag to orbit, scroll to zoom</figcaption>
+      <figcaption><b>Beef</b> — sous vide steak model</figcaption>
+    </figure>
+    <figure>
+      <model-viewer src="chicken.glb" alt="Chicken" camera-controls auto-rotate shadow-intensity="1" exposure="1"></model-viewer>
+      <figcaption><b>Chicken</b> — poultry model</figcaption>
+    </figure>
+    <figure>
+      <model-viewer src="rubbermaid_6qt_square_container.glb" alt="Rubbermaid 6qt Container" camera-controls auto-rotate shadow-intensity="1" exposure="1"></model-viewer>
+      <figcaption><b>Rubbermaid 6 qt Square Container</b> — clear bath vessel</figcaption>
+    </figure>
+    <figure>
+      <model-viewer src="rubbermaid_6qt_hinged_lid.glb" alt="Hinged Lid" camera-controls auto-rotate shadow-intensity="1" exposure="1"></model-viewer>
+      <figcaption><b>Hinged Lid</b> — with shaft hole for Anova</figcaption>
     </figure>
   </main>
 </body>

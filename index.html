@@ -206,7 +206,8 @@
             </svg>
           </div>
           <div>
-            <div class="text-sm font-extrabold tracking-tight text-white leading-tight">ANOVA MINI STUDIO</div>
+            <div class="text-sm font-extrabold tracking-tight text-white leading-tight">ANOVA AlO</div>
+            <div class="text-[10px] font-mono text-slate-500 leading-tight">rev 1.1 · baseline + branding</div>
             <div id="top-device-name" class="text-[11px] font-mono text-slate-400 truncate max-w-[160px]">No device connected</div>
           </div>
         </div>
@@ -1294,7 +1295,7 @@
   <script>
     /**
      * =========================================================================
-     * ANOVA MINI STUDIO — COMPLETE SOUS VIDE COMMAND SUITE
+     * ANOVA AlO — COMPLETE SOUS VIDE COMMAND SUITE
      * =========================================================================
      */
 
@@ -1416,7 +1417,7 @@
       popoutWin: null,
     };
 
-    const BASE_DOC_TITLE = 'Anova Mini Studio — Sous Vide Command Suite';
+    const BASE_DOC_TITLE = 'Anova AlO — Sous Vide Command Suite';
     let alarmChimeInterval = null;
     let titleFlashInterval = null;
     let kitchenTimerTick = null;
@@ -2435,7 +2436,7 @@
       // 1. Native Browser Notification
       if (state.alertPrefs.browser && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         try {
-          const n = new Notification('Timer Complete — Anova Mini Studio', {
+          const n = new Notification('Timer Complete — Anova AlO', {
             body: `${label} has reached 00:00:00!`,
             requireInteraction: true,
           });
@@ -2465,7 +2466,7 @@
         clearInterval(titleFlashInterval);
         let flip = false;
         titleFlashInterval = setInterval(() => {
-          document.title = flip ? BASE_DOC_TITLE : '🔔 TIMER DONE! — Anova Mini Studio';
+          document.title = flip ? BASE_DOC_TITLE : '🔔 TIMER DONE! — Anova AlO';
           flip = !flip;
         }, 1000);
       }

@@ -1,0 +1,23 @@
+# Anova AlO — Revision History
+
+Use git tags to roll back if something breaks.
+
+| Rev | Tag | Date | Notes |
+|-----|-----|------|-------|
+| 1.1 | v1.1.0 | 2026-12-06 | Branding update to Anova AlO, rev display added, models.html expanded (chicken + container + lid), REVISIONS.md created |
+| 1.0 | v1.0.0 | 2026-12-06 | Initial baseline push — full command suite, docking simulator, optimized beef + anova + rubbermaid models, chicken.glb included |
+
+## How to roll back
+
+```bash
+# List tags
+git tag
+
+# Check out a previous revision (detached HEAD, safe to inspect)
+git checkout v1.0.0
+
+# Or create a recovery branch from an old tag
+git checkout -b recover-from-1.0 v1.0.0
+```
+
+The live site always reflects the `main` branch. Tags are permanent checkpoints.
