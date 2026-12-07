@@ -1722,20 +1722,24 @@
       baseMesh.position.y = -0.15;
       scene.add(baseMesh);
 
-      // Polycarbonate Container (Transparent Walls)
+      // Real Rubbermaid 6 qt container (scaled to scene)
       const contW = 6.2, contH = 4.2, contD = 4.4;
-      const contGeo = new THREE.BoxGeometry(contW, contH, contD);
-      const contMat = new THREE.MeshPhysicalMaterial({
-        color: 0xe2e8f0,
-        transparent: true,
-        opacity: 0.16,
-        roughness: 0.1,
-        metalness: 0.05,
-        depthWrite: false,
+      const contLoader = new THREE.GLTFLoader();
+      contLoader.load('rubbermaid_6qt_square_container.glb', (gltf) => {
+        const c = gltf.scene;
+        c.rotation.x = -Math.PI / 2;          // Z-up -> Y-up
+        c.scale.setScalar(25);                // native ~0.24 wide -> ~6 units
+        c.position.set(0, 0, 0);
+        c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        scene.add(c);
+      }, undefined, (err) => {
+        // fallback procedural
+        const contGeo = new THREE.BoxGeometry(contW, contH, contD);
+        const contMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.16, roughness: 0.1, metalness: 0.05, depthWrite: false });
+        const containerMesh = new THREE.Mesh(contGeo, contMat);
+        containerMesh.position.y = contH / 2;
+        scene.add(containerMesh);
       });
-      const containerMesh = new THREE.Mesh(contGeo, contMat);
-      containerMesh.position.y = contH / 2;
-      scene.add(containerMesh);
 
       // Container Wireframe Edges for crisp glass look
       const edges = new THREE.EdgesGeometry(contGeo);
@@ -1790,46 +1794,26 @@
           bath3D.meatModels[key] = m;
         }, undefined, (err) => console.warn('meat load failed', key, err));
       };
-      loadMeat('beef.glb', 'beef', 1.8);
-      loadMeat('chicken.glb', 'chicken', 1.55);
+      loadMeat('beef.glb', 'beef', 1.35);
+      loadMeat('chicken.glb', 'chicken', 1.2);
 
       // Anova Precision Cooker Mini — real GLB model
       const cookerGroup = new THREE.Group();
-      cookerGroup.position.set(2.45, 0, 0);
+      cookerGroup.position.set(2.9, 0, 0);
       scene.add(cookerGroup);
 
-      // Keep a simple status LED ring that changes color with cook state
-      const ledRingMat = new THREE.MeshStandardMaterial({
-        color: 0xef4444,
-        emissive: 0xef4444,
-        emissiveIntensity: 1.4,
-        roughness: 0.2,
-      });
-      const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 16, 48), ledRingMat);
-      ledRing.rotation.x = Math.PI / 2;
-      ledRing.position.y = 3.6;
-      cookerGroup.add(ledRing);
-      bath3D.ledRingMat = ledRingMat;
+      // Status indicator is now driven by the Anova model's own materials / scene lighting
+      bath3D.ledRingMat = { color: { setHex(){} }, emissive: { setHex(){} }, emissiveIntensity: 1 }; // stub so state code doesn't crash
+      bath3D.impellerGroup = { rotation: { y: 0 } }; // stub
 
-      // Simple impeller that still spins at the bottom
-      const impellerGroup = new THREE.Group();
-      impellerGroup.position.y = 0.6;
-      const bladeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6, roughness: 0.3 });
-      for (let b = 0; b < 4; b++) {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.12), bladeMat);
-        blade.rotation.y = (b * Math.PI) / 4;
-        impellerGroup.add(blade);
-      }
-      cookerGroup.add(impellerGroup);
-      bath3D.impellerGroup = impellerGroup;
-
-      // Load the real Anova GLB — scaled and positioned to clamp on the right rim
+      // Load the real Anova GLB — Z-up model, scaled so shaft reaches into the bath
+      // Native height ~1.9 units; container is 4.2 tall. Scale ~2.4 puts the clamp near the rim.
       const anovaLoader = new THREE.GLTFLoader();
       anovaLoader.load('anova.glb', (gltf) => {
         const m = gltf.scene;
-        m.scale.setScalar(4.2);
-        m.position.set(0.15, -0.2, 0);
-        m.rotation.y = Math.PI;
+        m.rotation.x = -Math.PI / 2;          // Z-up -> Y-up
+        m.scale.setScalar(2.6);
+        m.position.set(0.35, 0.15, 0);        // clamp on right rim, shaft down
         m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         cookerGroup.add(m);
       }, undefined, (err) => console.warn('anova load failed', err));
