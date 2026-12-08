@@ -1794,7 +1794,7 @@
 
       // Anova Precision Cooker Mini — real GLB model
       const cookerGroup = new THREE.Group();
-      cookerGroup.position.set(2.6, 0, 0);
+      cookerGroup.position.set(1.6, 0, 0);
       scene.add(cookerGroup);
 
       // Status indicator is now driven by the Anova model's own materials / scene lighting
@@ -1832,7 +1832,7 @@
         m.rotation.x += Math.PI / 2;
 
         // Position: clamp on right rim, raised ~1 inch in Y
-        cookerGroup.position.set(2.4, 0, 0);
+        cookerGroup.position.set(1.6, 0, 0);
         m.position.set(-center.x * s + 0.2, 2.1 - center.y * s + 0.55, -center.z * s);
         cookerGroup.add(m);
       }, undefined, (err) => console.warn('anova load failed', err));

@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 2.5 | v2.5.0 | 2026-12-07 | Shifted Anova left so it clamps on the right rim instead of sitting outside the tank |
 | 2.4 | v2.4.0 | 2026-12-07 | Anova: +90° on X, scale +80%, raised ~1 inch on Y |
 | 2.3 | v2.3.0 | 2026-12-07 | Anova auto-orients so longest axis is vertical; scaled and placed on right rim |
 | 2.2 | v2.2.0 | 2026-12-07 | Anova stands upright on the rim (removed bad Z-up rotation); removed Rubbermaid overlay that caused bottom flickering; raised water and rack |
