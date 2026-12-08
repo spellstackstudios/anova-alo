@@ -1801,15 +1801,37 @@
       bath3D.ledRingMat = { color: { setHex(){} }, emissive: { setHex(){} }, emissiveIntensity: 1 }; // stub so state code doesn't crash
       bath3D.impellerGroup = { rotation: { y: 0 } }; // stub
 
-      // Load the real Anova GLB — already Y-up. Scale so clamp sits on the right rim and shaft goes into the water.
-      // Native height ~1.9; container rim is at y=4.2. Scale 2.2 -> ~4.2 tall.
+      // Load Anova and auto-orient so its longest axis is vertical, then place on the right rim
       const anovaLoader = new THREE.GLTFLoader();
       anovaLoader.load('anova.glb', (gltf) => {
         const m = gltf.scene;
-        m.scale.setScalar(2.2);
-        m.position.set(0.15, 2.1, 0);         // center of model at mid-height of tank
-        m.rotation.y = Math.PI;               // face the clamp toward the tank
         m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+        // Measure bounds
+        const box = new THREE.Box3().setFromObject(m);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        // If not already tall in Y, rotate so the long axis becomes Y
+        if (size.x >= size.y && size.x >= size.z) m.rotation.z = Math.PI / 2;
+        else if (size.z >= size.y && size.z >= size.x) m.rotation.x = Math.PI / 2;
+
+        // Re-measure after rotation
+        m.updateMatrixWorld(true);
+        const box2 = new THREE.Box3().setFromObject(m);
+        const size2 = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box2.getSize(size2);
+        box2.getCenter(center);
+
+        // Scale so height is ~4.0 (matches tank height)
+        const targetH = 4.0;
+        const s = targetH / Math.max(size2.y, 0.01);
+        m.scale.setScalar(s);
+
+        // Position: clamp on right rim, shaft down into bath
+        // Center of model should be at about mid-tank height
+        cookerGroup.position.set(2.4, 0, 0);
+        m.position.set(-center.x * s + 0.2, 2.1 - center.y * s, -center.z * s);
         cookerGroup.add(m);
       }, undefined, (err) => console.warn('anova load failed', err));
 
