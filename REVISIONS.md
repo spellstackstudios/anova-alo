@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 2.2 | v2.2.0 | 2026-12-07 | Anova stands upright on the rim (removed bad Z-up rotation); removed Rubbermaid overlay that caused bottom flickering; raised water and rack |
 | 2.1 | v2.1.0 | 2026-12-07 | Fixed blank 3D bath (contGeo ReferenceError); procedural tank always renders, Rubbermaid GLB optional |
 | 1.9 | v1.9.0 | 2026-12-07 | Fixed Anova + meat model scale/position on main bath; boosted lighting; added Beef/Chicken quick buttons on 3D card |
 | 1.8 | v1.8.0 | 2026-12-07 | Added Shelf & Cart tab (embeds https://rafaelgiannini.github.io/shelf-and-cart/) |

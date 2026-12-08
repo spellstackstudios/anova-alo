@@ -1740,19 +1740,8 @@
       wireframe.position.y = contH / 2;
       scene.add(wireframe);
 
-      // Also try to load the real Rubbermaid model on top (optional enhancement)
-      const contLoader = new THREE.GLTFLoader();
-      contLoader.load('rubbermaid_6qt_square_container.glb', (gltf) => {
-        const c = gltf.scene;
-        c.rotation.x = -Math.PI / 2;
-        c.scale.setScalar(25);
-        c.position.set(0, 0, 0);
-        c.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-        scene.add(c);
-        // hide procedural once real one loads
-        containerMesh.visible = false;
-        wireframe.visible = false;
-      }, undefined, () => {});
+      // Procedural tank only (Rubbermaid overlay removed — it caused bottom flickering)
+
 
       // Water Volume
       const waterGeo = new THREE.BoxGeometry(contW - 0.16, contH * 0.78, contD - 0.16);
@@ -1765,7 +1754,7 @@
         depthWrite: false,
       });
       const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-      waterMesh.position.y = (contH * 0.78) / 2 + 0.08;
+      waterMesh.position.y = (contH * 0.78) / 2 + 0.22;
       scene.add(waterMesh);
       bath3D.waterMesh = waterMesh;
       bath3D.waterMat = waterMat;
@@ -1775,7 +1764,7 @@
       for (let i = -1; i <= 1; i++) {
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 8), rackMat);
         bar.rotation.z = Math.PI / 2;
-        bar.position.set(-0.6, 0.25, i * 1.1);
+        bar.position.set(-0.6, 0.45, i * 1.1);
         scene.add(bar);
       }
 
@@ -1805,21 +1794,21 @@
 
       // Anova Precision Cooker Mini — real GLB model
       const cookerGroup = new THREE.Group();
-      cookerGroup.position.set(2.9, 0, 0);
+      cookerGroup.position.set(2.6, 0, 0);
       scene.add(cookerGroup);
 
       // Status indicator is now driven by the Anova model's own materials / scene lighting
       bath3D.ledRingMat = { color: { setHex(){} }, emissive: { setHex(){} }, emissiveIntensity: 1 }; // stub so state code doesn't crash
       bath3D.impellerGroup = { rotation: { y: 0 } }; // stub
 
-      // Load the real Anova GLB — Z-up model, scaled so shaft reaches into the bath
-      // Native height ~1.9 units; container is 4.2 tall. Scale ~2.4 puts the clamp near the rim.
+      // Load the real Anova GLB — already Y-up. Scale so clamp sits on the right rim and shaft goes into the water.
+      // Native height ~1.9; container rim is at y=4.2. Scale 2.2 -> ~4.2 tall.
       const anovaLoader = new THREE.GLTFLoader();
       anovaLoader.load('anova.glb', (gltf) => {
         const m = gltf.scene;
-        m.rotation.x = -Math.PI / 2;          // Z-up -> Y-up
-        m.scale.setScalar(2.6);
-        m.position.set(0.35, 0.15, 0);        // clamp on right rim, shaft down
+        m.scale.setScalar(2.2);
+        m.position.set(0.15, 2.1, 0);         // center of model at mid-height of tank
+        m.rotation.y = Math.PI;               // face the clamp toward the tank
         m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
         cookerGroup.add(m);
       }, undefined, (err) => console.warn('anova load failed', err));
