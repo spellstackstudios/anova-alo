@@ -1823,15 +1823,17 @@
         box2.getSize(size2);
         box2.getCenter(center);
 
-        // Scale so height is ~4.0 (matches tank height)
+        // Scale so height is ~4.0, then increase by 80%
         const targetH = 4.0;
-        const s = targetH / Math.max(size2.y, 0.01);
+        const s = (targetH / Math.max(size2.y, 0.01)) * 1.8;
         m.scale.setScalar(s);
 
-        // Position: clamp on right rim, shaft down into bath
-        // Center of model should be at about mid-tank height
+        // Extra 90° on X as requested
+        m.rotation.x += Math.PI / 2;
+
+        // Position: clamp on right rim, raised ~1 inch in Y
         cookerGroup.position.set(2.4, 0, 0);
-        m.position.set(-center.x * s + 0.2, 2.1 - center.y * s, -center.z * s);
+        m.position.set(-center.x * s + 0.2, 2.1 - center.y * s + 0.55, -center.z * s);
         cookerGroup.add(m);
       }, undefined, (err) => console.warn('anova load failed', err));
 
