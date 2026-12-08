@@ -1828,9 +1828,6 @@
         const s = (targetH / Math.max(size2.y, 0.01)) * 1.8;
         m.scale.setScalar(s);
 
-        // Extra 90° on X as requested
-        m.rotation.x += Math.PI / 2;
-
         // Position: clamp on right rim, raised ~1 inch in Y
         cookerGroup.position.set(1.6, 0, 0);
         m.position.set(-center.x * s + 0.2, 2.1 - center.y * s + 0.55, -center.z * s);
