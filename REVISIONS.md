@@ -4,6 +4,7 @@ Use git tags to roll back if something breaks.
 
 | Rev | Tag | Date | Notes |
 |-----|-----|------|-------|
+| 2.7 | v2.7.0 | 2026-12-07 | WebGL shader techniques: animated water caustics/ripples + glass fresnel edge glow |
 | 2.6 | v2.6.0 | 2026-12-07 | Removed extra 90° X rotation so Anova stands upright on the rim |
 | 2.5 | v2.5.0 | 2026-12-07 | Shifted Anova left so it clamps on the right rim instead of sitting outside the tank |
 | 2.4 | v2.4.0 | 2026-12-07 | Anova: +90° on X, scale +80%, raised ~1 inch on Y |
